@@ -1,7 +1,8 @@
 <?php
 require_once "../includes/auth.php";
 require_once "../includes/db.php";
-require_role("admin");
+require_role("admin"); 
+include "../includes/layout.php";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $order_id = (int) $_POST["order_id"];
@@ -15,3 +16,5 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     header("Location: manage_orders.php?success=1");
     exit;
 }
+?>
+<?php include "../includes/layout_footer.php"; ?>

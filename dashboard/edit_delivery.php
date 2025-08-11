@@ -2,6 +2,7 @@
 require_once "../includes/auth.php";
 require_role("admin");
 require_once "../includes/db.php";
+include "../includes/layout.php";
 
 $message = "";
 
@@ -57,7 +58,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 ?>
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -65,55 +65,86 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <title>Edit Delivery Person - Qureshi Shop</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .card {
+            max-width: 500px;
+            margin: auto;
+            border-radius: 12px;
+            border: none;
+        }
+        .page-header {
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: .75rem;
+            margin-bottom: 2rem;
+        }
+        .btn-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+    </style>
 </head>
 <body>
 <div class="container py-5">
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center page-header">
         <h2 class="mb-0">✏️ Edit Delivery Person</h2>
         <div>
-            <a href="delivery_list.php" class="btn btn-outline-secondary btn-sm me-2">← Delivery List</a>
-            <a href="admin.php" class="btn btn-outline-secondary btn-sm me-2">Admin Panel</a>
-            <a href="../logout.php" class="btn btn-outline-danger btn-sm">Logout</a>
+            <a href="delivery_list.php" class="btn btn-outline-secondary btn-sm btn-icon me-2">← Delivery List</a>
+            <a href="admin.php" class="btn btn-outline-secondary btn-sm btn-icon me-2">⚙️ Admin Panel</a>
+            <a href="../logout.php" class="btn btn-outline-danger btn-sm btn-icon">🚪 Logout</a>
         </div>
     </div>
 
+    <!-- Alert Message -->
     <?php if ($message): ?>
-        <div class="alert alert-<?php echo str_starts_with($message, '✅') ? 'success' : 'warning'; ?>">
+        <div class="alert alert-<?php echo str_starts_with($message, '✅') ? 'success' : (str_starts_with($message, '❌') ? 'danger' : 'warning'); ?> shadow-sm">
             <?= $message ?>
         </div>
     <?php endif; ?>
 
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <form method="POST" action="">
-                <div class="mb-3">
-                    <label for="username" class="form-label">Username</label>
-                    <input 
-                        type="text" 
-                        name="username" 
-                        id="username" 
-                        class="form-control" 
-                        required 
-                        value="<?= htmlspecialchars($delivery['username']) ?>"
-                    >
-                </div>
+    <!-- Edit Form -->
+    <div class="card shadow-sm p-4">
+        <form method="POST" action="">
+            <div class="mb-3">
+                <label for="username" class="form-label fw-semibold">Username</label>
+                <input 
+                    type="text" 
+                    name="username" 
+                    id="username" 
+                    class="form-control" 
+                    required 
+                    value="<?= htmlspecialchars($delivery['username']) ?>"
+                >
+            </div>
 
-                <div class="mb-3">
-                    <label for="password" class="form-label">Password (leave blank to keep current)</label>
-                    <input 
-                        type="password" 
-                        name="password" 
-                        id="password" 
-                        class="form-control"
-                    >
-                </div>
+            <div class="mb-3">
+                <label for="password" class="form-label fw-semibold">
+                    Password <small class="text-muted">(leave blank to keep current)</small>
+                </label>
+                <input 
+                    type="password" 
+                    name="password" 
+                    id="password" 
+                    class="form-control"
+                    placeholder="Enter new password"
+                >
+            </div>
 
-                <button type="submit" class="btn btn-primary">💾 Save Changes</button>
-            </form>
-        </div>
+            <div class="text-end">
+                <button type="submit" class="btn btn-primary btn-icon px-4">
+                    💾 Save Changes
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
+<?php include "../includes/layout_footer.php"; ?>

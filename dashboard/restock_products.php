@@ -2,6 +2,7 @@
 require_once "../includes/auth.php";
 require_role("admin");
 require_once "../includes/db.php";
+include "../includes/layout.php";
 
 $new_stock = 100;
 
@@ -36,9 +37,10 @@ $conn->close();
     <div class="alert <?= $message_class ?>" role="alert">
       <?= $message ?>
     </div>
-    <a href="products.php" class="btn btn-primary">← Back to Products</a>
+    <a href="manage_products.php" class="btn btn-primary">← Back to Products</a>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
+<?php include "../includes/layout_footer.php"; ?>

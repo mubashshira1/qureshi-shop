@@ -10,7 +10,32 @@ form.inline {
     margin-top: 1rem;
 }
 
+.modal-dialog {
+  pointer-events: auto;
+}
+
 footer {
     border-top: 1px solid #ccc;
 }
 
+footer a:hover {
+ /* color: #ffc107;*/
+  text-decoration: underline;
+}
+.content-wrapper {
+  padding-bottom: 80px; /* space before footer */
+  min-height: calc(100vh - 100px); /* ensure full viewport minus footer height */
+}
+
+footer {
+  background-color: #212529;
+  color: #f8f9fa;
+  padding: 20px 0;
+  text-align: center;
+  /* border-top: 3px solid #0d6efd; /* blue accent line */
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.navbar-text i.bi-person-circle {
+    margin-right: 0.3rem;
+}

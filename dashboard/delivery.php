@@ -45,11 +45,13 @@ $notif_stmt->close();
 
 // --- New unassigned orders preview ---
 $new_orders_stmt = $conn->prepare("
-    SELECT o.id, u.username AS customer, p.name AS product_name, o.order_time
+    SELECT o.id, u.username AS customer, GROUP_CONCAT(p.name SEPARATOR ', ') AS product_names, o.order_time
     FROM orders o
     JOIN users u ON o.user_id = u.id
-    JOIN products p ON o.product_id = p.id
+    JOIN order_items oi ON oi.order_id = o.id
+    JOIN products p ON oi.product_id = p.id
     WHERE o.delivery_person_id IS NULL AND o.status = 'pending'
+    GROUP BY o.id
     ORDER BY o.order_time ASC
     LIMIT 5
 ");
@@ -62,14 +64,15 @@ $allowed_filters = ["all", "pending", "delivered"];
 if (!in_array($filter, $allowed_filters)) $filter = "all";
 
 $sql = "
-    SELECT o.id, u.username AS customer, p.name AS product_name, o.order_time, o.status
+    SELECT o.id, u.username AS customer, GROUP_CONCAT(p.name SEPARATOR ', ') AS product_names, o.order_time, o.status
     FROM orders o
     JOIN users u ON o.user_id = u.id
-    JOIN products p ON o.product_id = p.id
+    JOIN order_items oi ON oi.order_id = o.id
+    JOIN products p ON oi.product_id = p.id
     WHERE o.delivery_person_id = ?
 ";
 if ($filter !== "all") $sql .= " AND o.status = ?";
-$sql .= " ORDER BY o.order_time DESC";
+$sql .= " GROUP BY o.id ORDER BY o.order_time DESC";
 
 $stmt = $conn->prepare($sql);
 $filter !== "all" ? $stmt->bind_param("is", $user_id, $filter) : $stmt->bind_param("i", $user_id);
@@ -79,11 +82,13 @@ $stmt->close();
 
 // --- All unassigned orders ---
 $unassigned = $conn->query("
-    SELECT o.id, u.username AS customer, p.name AS product_name, o.order_time
+    SELECT o.id, u.username AS customer, GROUP_CONCAT(p.name SEPARATOR ', ') AS product_names, o.order_time
     FROM orders o
     JOIN users u ON o.user_id = u.id
-    JOIN products p ON o.product_id = p.id
+    JOIN order_items oi ON oi.order_id = o.id
+    JOIN products p ON oi.product_id = p.id
     WHERE o.status = 'pending' AND o.delivery_person_id IS NULL
+    GROUP BY o.id
     ORDER BY o.order_time ASC
 ");
 ?>
@@ -91,14 +96,12 @@ $unassigned = $conn->query("
 <main class="container mb-5">
     <h2 class="mb-4">🚚 Delivery Dashboard</h2>
 
-    <!-- Claim result -->
     <?php if (isset($_GET['claimed'])): ?>
         <div class="alert <?= $_GET['claimed'] === '1' ? 'alert-success' : 'alert-danger' ?>">
             <?= $_GET['claimed'] === '1' ? '✅ Order claimed successfully!' : '⚠️ Failed to claim order. It might already be assigned.' ?>
         </div>
     <?php endif; ?>
 
-    <!-- New Order Notification -->
     <?php if ($new_orders_count > 0): ?>
         <div class="card mb-4 border-info">
             <div class="card-header bg-info text-white fw-bold">
@@ -109,7 +112,7 @@ $unassigned = $conn->query("
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         <div>
                             Order #<?= $order['id'] ?> - 
-                            <strong><?= htmlspecialchars($order['product_name']) ?></strong> 
+                            <strong><?= htmlspecialchars($order['product_names']) ?></strong> 
                             for <?= htmlspecialchars($order['customer']) ?>
                             at <small><?= $order['order_time'] ?></small>
                         </div>
@@ -123,7 +126,6 @@ $unassigned = $conn->query("
         </div>
     <?php endif; ?>
 
-    <!-- Filter -->
     <form method="GET" class="mb-4">
         <label for="status" class="form-label fw-semibold">Filter Assigned Orders:</label>
         <select name="status" id="status" class="form-select w-auto d-inline-block" onchange="this.form.submit()">
@@ -133,7 +135,6 @@ $unassigned = $conn->query("
         </select>
     </form>
 
-    <!-- Assigned Orders -->
     <div class="card mb-5">
         <div class="card-header bg-secondary text-white fw-bold">📦 Your Assigned Orders</div>
         <div class="card-body p-0">
@@ -143,7 +144,7 @@ $unassigned = $conn->query("
                         <tr>
                             <th>ID</th>
                             <th>Customer</th>
-                            <th>Product</th>
+                            <th>Products</th>
                             <th>Order Time</th>
                             <th>Status</th>
                             <th>Action</th>
@@ -154,7 +155,7 @@ $unassigned = $conn->query("
                             <tr>
                                 <td><?= $row['id'] ?></td>
                                 <td><?= htmlspecialchars($row['customer']) ?></td>
-                                <td><?= htmlspecialchars($row['product_name']) ?></td>
+                                <td><?= htmlspecialchars($row['product_names']) ?></td>
                                 <td><?= $row['order_time'] ?></td>
                                 <td><?= ucfirst($row['status']) ?></td>
                                 <td>
@@ -177,7 +178,6 @@ $unassigned = $conn->query("
         </div>
     </div>
 
-    <!-- All Unassigned Orders -->
     <div class="card mb-5">
         <div class="card-header bg-warning fw-bold">📬 Unassigned Pending Orders</div>
         <div class="card-body p-0">
@@ -187,7 +187,7 @@ $unassigned = $conn->query("
                         <tr>
                             <th>ID</th>
                             <th>Customer</th>
-                            <th>Product</th>
+                            <th>Products</th>
                             <th>Order Time</th>
                             <th>Action</th>
                         </tr>
@@ -197,7 +197,7 @@ $unassigned = $conn->query("
                             <tr>
                                 <td><?= $row['id'] ?></td>
                                 <td><?= htmlspecialchars($row['customer']) ?></td>
-                                <td><?= htmlspecialchars($row['product_name']) ?></td>
+                                <td><?= htmlspecialchars($row['product_names']) ?></td>
                                 <td><?= $row['order_time'] ?></td>
                                 <td>
                                     <form method="POST" class="d-inline">

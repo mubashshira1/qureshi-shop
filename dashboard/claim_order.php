@@ -2,6 +2,7 @@
 require_once "../includes/auth.php";
 require_role("delivery");
 require_once "../includes/db.php";
+include "../includes/layout.php";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["order_id"])) {
     $order_id = intval($_POST["order_id"]);
@@ -31,3 +32,5 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["order_id"])) {
     header("Location: delivery.php?error=invalid_request");
     exit;
 }
+?>
+<?php include "../includes/layout_footer.php"; ?>

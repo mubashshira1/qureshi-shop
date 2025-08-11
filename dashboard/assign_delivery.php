@@ -2,6 +2,7 @@
 require_once "../includes/auth.php";
 require_role("admin");
 require_once "../includes/db.php";
+include "../includes/layout.php";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $order_id = intval($_POST['order_id']);
@@ -23,3 +24,4 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     exit;
 }
 ?>
+<?php include "../includes/layout_footer.php"; ?>

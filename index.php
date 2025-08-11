@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -75,13 +76,16 @@
     </div>
 </section>
 
-<!-- 🛒 Featured Products -->
+<!-- 🛒 Featured Products --><!-- 🛒 Featured Products -->
 <section class="container mb-5">
     <h2 class="mb-4 text-center">🔥 Featured Products</h2>
-    <div class="row g-4">
+
+    <!-- 🖥️ Electronics -->
+    <h4 class="mb-3">🖥️ Electronics</h4>
+    <div class="row g-4 mb-5">
         <div class="col-md-4">
             <div class="card shadow-sm">
-                <img src="/assets/sample1.jpg" class="card-img-top product-img" alt="Product 1">
+                <img src="assets/wireless headphone.jpg" class="card-img-top product-img" alt="Wireless Headphones">
                 <div class="card-body">
                     <h5 class="card-title">Wireless Headphones</h5>
                     <p class="card-text text-muted">Crystal-clear sound with 24h battery life.</p>
@@ -91,7 +95,7 @@
         </div>
         <div class="col-md-4">
             <div class="card shadow-sm">
-                <img src="/assets/sample2.jpg" class="card-img-top product-img" alt="Product 2">
+                <img src="assets/smart watch.jpg" class="card-img-top product-img" alt="Smart Watch">
                 <div class="card-body">
                     <h5 class="card-title">Smart Watch</h5>
                     <p class="card-text text-muted">Fitness tracking, call alerts & more.</p>
@@ -99,9 +103,14 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- 👕 Fashion -->
+    <h4 class="mb-3">👕 Fashion</h4>
+    <div class="row g-4 mb-5">
         <div class="col-md-4">
             <div class="card shadow-sm">
-                <img src="/assets/sample3.jpg" class="card-img-top product-img" alt="Product 3">
+                <img src="assets/men's jacket.jpg" class="card-img-top product-img" alt="Men’s Jacket">
                 <div class="card-body">
                     <h5 class="card-title">Men’s Jacket</h5>
                     <p class="card-text text-muted">Premium quality. Winter-ready comfort.</p>
@@ -109,35 +118,98 @@
                 </div>
             </div>
         </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <img src="assets/ladies handbag.jpg" class="card-img-top product-img" alt="Ladies Handbag">
+                <div class="card-body">
+                    <h5 class="card-title">Ladies Handbag</h5>
+                    <p class="card-text text-muted">Stylish and spacious for everyday use.</p>
+                    <span class="badge bg-success">৳1299</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🏠 Home Essentials -->
+    <h4 class="mb-3">🏠 Home Essentials</h4>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <img src="assets/electric kettle.jpg" class="card-img-top product-img" alt="Electric Kettle">
+                <div class="card-body">
+                    <h5 class="card-title">Electric Kettle</h5>
+                    <p class="card-text text-muted">Fast boiling with auto shut-off safety.</p>
+                    <span class="badge bg-success">৳999</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <img src="assets/led light strip.jpg" class="card-img-top product-img" alt="LED Light Strip">
+                <div class="card-body">
+                    <h5 class="card-title">LED Light Strip</h5>
+                    <p class="card-text text-muted">Decorate your room with vibrant LED glow.</p>
+                    <span class="badge bg-success">৳499</span>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 
-<!-- ✅ Why Shop with Us -->
-<section class="container mb-5">
-    <h2 class="mb-4 text-center">💡 Why Shop at Qureshi Shop?</h2>
-    <div class="row text-center g-4">
-        <div class="col-md-4">
-            <i class="bi bi-truck fs-2 text-primary"></i>
-            <h5 class="mt-2">Fast Delivery</h5>
-            <p class="text-muted">Get your products within 2–3 days across Bangladesh.</p>
-        </div>
-        <div class="col-md-4">
-            <i class="bi bi-shield-lock fs-2 text-success"></i>
-            <h5 class="mt-2">Secure Payments</h5>
-            <p class="text-muted">Safe and encrypted checkout with SSL protection.</p>
-        </div>
-        <div class="col-md-4">
-            <i class="bi bi-stars fs-2 text-warning"></i>
-            <h5 class="mt-2">Top Quality</h5>
-            <p class="text-muted">Every product is quality-checked and returnable.</p>
-        </div>
-    </div>
-</section>
 
-<!-- 👣 Footer -->
-<footer>
-    &copy; <?= date('Y') ?> Qureshi Shop. All rights reserved.
+<!-- 🌐Footer -->
+<footer class="bg-dark text-light pt-5 pb-4 mt-auto">
+  <div class="container">
+    <div class="row">
+
+      <!-- Brand -->
+      <div class="col-md-3 mb-4">
+        <h5 class="text-uppercase fw-bold">Qureshi Shop</h5>
+        <p class="">Affordable, fast, and reliable online shopping across Bangladesh.</p>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="col-md-3 mb-4">
+        <h6 class="text-uppercase fw-semibold mb-3">Quick Links</h6>
+        <ul class="list-unstyled">
+          <li><a href="browse.php" class="text-light text-decoration-none">Browse Products</a></li>
+          <li><a href="cart.php" class="text-light text-decoration-none">Cart</a></li>
+          <li><a href="checkout.php" class="text-light text-decoration-none">Checkout</a></li>
+          <li><a href="my_orders.php" class="text-light text-decoration-none">My Orders</a></li>
+        </ul>
+      </div>
+
+      <!-- Help -->
+      <div class="col-md-3 mb-4">
+        <h6 class="text-uppercase fw-semibold mb-3">Support</h6>
+        <ul class="list-unstyled">
+          <li><a href="#" class="text-light text-decoration-none">Help Center</a></li>
+          <li><a href="#" class="text-light text-decoration-none">Returns & Refunds</a></li>
+          <li><a href="#" class="text-light text-decoration-none">Privacy Policy</a></li>
+          <li><a href="#" class="text-light text-decoration-none">Terms of Use</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact -->
+      <div class="col-md-3 mb-4">
+        <h6 class="text-uppercase fw-semibold mb-3">Contact</h6>
+        <p class=" mb-1"><i class="bi bi-envelope me-2"></i> support@qureshishop.com</p>
+        <p class=" mb-1"><i class="bi bi-telephone me-2"></i> +880 1234 567890</p>
+        <div class="mt-2">
+          <a href="#" class="text-light me-2"><i class="bi bi-facebook fs-5"></i></a>
+          <a href="#" class="text-light me-2"><i class="bi bi-instagram fs-5"></i></a>
+          <a href="#" class="text-light"><i class="bi bi-twitter-x fs-5"></i></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom note -->
+    <div class="text-center pt-3 border-top border-secondary mt-4">
+      <small>&copy; <?= date('Y') ?> Qureshi Shop. All rights reserved.</small>
+    </div>
+  </div>
 </footer>
+
 
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

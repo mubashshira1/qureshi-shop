@@ -1,94 +1,53 @@
 <?php
-session_start();
 require_once "../includes/auth.php";
 require_role("customer");
 require_once "../includes/db.php";
+include "../includes/layout.php";
 
-$user_id = $_SESSION['user_id'];
+// Validate product_id
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['product_id'])) {
+    $product_id = (int)$_POST['product_id'];
+    $user_id = $_SESSION['user_id'];
 
-// Assuming cart is stored in session as:
-// $_SESSION['cart'] = [
-//    product_id => quantity,
-//    ...
-// ];
-$cart = $_SESSION['cart'] ?? [];
-
-if (empty($cart)) {
-    // No items to order
-    $_SESSION['error'] = "Your cart is empty.";
-    header("Location: cart.php");
-    exit;
-}
-
-// Begin transaction
-$conn->begin_transaction();
-
-try {
-    // Calculate total amount
-    $total_amount = 0.0;
-
-    // Prepare statement to fetch product prices & validate products
-    $product_ids = array_keys($cart);
-    $placeholders = implode(',', array_fill(0, count($product_ids), '?'));
-    $types = str_repeat('i', count($product_ids));
-
-    $sql = "SELECT id, price FROM products WHERE id IN ($placeholders) FOR UPDATE";
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param($types, ...$product_ids);
+    // Check if product exists and is in stock
+    $stmt = $conn->prepare("SELECT stock FROM products WHERE id = ?");
+    $stmt->bind_param("i", $product_id);
     $stmt->execute();
     $result = $stmt->get_result();
+    $product = $result->fetch_assoc();
 
-    $products = [];
-    while ($row = $result->fetch_assoc()) {
-        $products[$row['id']] = $row['price'];
-    }
-    $stmt->close();
+    if ($product && $product['stock'] > 0) {
+        // Insert into orders table
+        $conn->begin_transaction();
 
-    // Validate all cart items exist
-    foreach ($product_ids as $pid) {
-        if (!isset($products[$pid])) {
-            throw new Exception("Product ID $pid does not exist.");
+        try {
+            // 1. Insert order
+            $insert = $conn->prepare("INSERT INTO orders (user_id, product_id, status, order_time) VALUES (?, ?, 'pending', NOW())");
+            $insert->bind_param("ii", $user_id, $product_id);
+            $insert->execute();
+
+            // 2. Reduce stock
+            $update = $conn->prepare("UPDATE products SET stock = stock - 1 WHERE id = ?");
+            $update->bind_param("i", $product_id);
+            $update->execute();
+
+            $conn->commit();
+
+            // ✅ Redirect to customer.php with success message
+            header("Location: customer.php?success=1");
+            exit;
+        } catch (Exception $e) {
+            $conn->rollback();
+            die("Something went wrong: " . $e->getMessage());
         }
+
+    } else {
+        die("Invalid product or out of stock.");
     }
 
-    // Calculate total price
-    foreach ($cart as $pid => $qty) {
-        $total_amount += $products[$pid] * $qty;
-    }
-
-    // Insert order into orders table
-    $status = "Processing";
-    $order_time = date('Y-m-d H:i:s');
-
-    $stmt = $conn->prepare("INSERT INTO orders (user_id, order_time, total_amount, status) VALUES (?, ?, ?, ?)");
-    $stmt->bind_param("isds", $user_id, $order_time, $total_amount, $status);
-    $stmt->execute();
-
-    $order_id = $stmt->insert_id;
-    $stmt->close();
-
-    // Insert order items
-    $stmt = $conn->prepare("INSERT INTO order_items (order_id, product_id, quantity, price) VALUES (?, ?, ?, ?)");
-    foreach ($cart as $pid => $qty) {
-        $price = $products[$pid];
-        $stmt->bind_param("iiid", $order_id, $pid, $qty, $price);
-        $stmt->execute();
-    }
-    $stmt->close();
-
-    // Commit transaction
-    $conn->commit();
-
-    // Clear cart
-    unset($_SESSION['cart']);
-
-    $_SESSION['success'] = "Your order has been placed successfully!";
-    header("Location: my_orders.php");
-    exit;
-
-} catch (Exception $e) {
-    $conn->rollback();
-    $_SESSION['error'] = "Failed to place order: " . $e->getMessage();
-    header("Location: cart.php");
+} else {
+    header("Location: customer.php");
     exit;
 }
+?>
+<?php include "../includes/layout_footer.php"; ?>

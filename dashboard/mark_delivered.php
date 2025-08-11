@@ -2,6 +2,7 @@
 require_once "../includes/auth.php";
 require_role("delivery");
 require_once "../includes/db.php";
+include "../includes/layout.php";
 
 // Only allow POST requests with a valid order ID
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['order_id'])) {
@@ -44,3 +45,5 @@ if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST['order_id'])) {
     </div>
 </body>
 </html>
+
+<?php include "../includes/layout_footer.php"; ?>
