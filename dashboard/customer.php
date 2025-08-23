@@ -52,7 +52,7 @@ body { background: #f2f2f2; font-family: 'Segoe UI', sans-serif; }
 .main-content { margin-left: 220px; padding: 25px; transition: margin-left 0.3s ease; }
 .product-card .card { border-radius: 1rem; transition: all 0.3s ease; cursor: pointer; overflow: hidden; background: #fff; }
 .product-card .card:hover { transform: translateY(-5px); box-shadow: 0 1rem 2rem rgba(0,0,0,0.1); }
-.product-card img { height: 180px; object-fit: cover; border-radius: 1rem 1rem 0 0; width: 100%; }
+.product-card img { height: 100px; object-fit: cover; border-radius: 1rem 1rem 0 0; width: 100%; }
 .card-body p { min-height: 45px; font-size: 0.9rem; color: #555; }
 .card-footer { background: #f9f9f9; border-top: 1px solid #eee; }
 .card-footer button { transition: transform 0.2s ease; }

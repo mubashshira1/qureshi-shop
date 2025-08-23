@@ -81,7 +81,7 @@ footer a:hover {
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
 }
 .product-img {
-    height: 180px;
+    height: 100px;
     object-fit: cover;
     border-radius: 15px 15px 0 0;
 }

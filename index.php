@@ -113,10 +113,10 @@ session_start();
     </div>
     <div class="col-md-4">
       <div class="card shadow-sm">
-        <img src="assets/electric blender.jpg" class="card-img-top product-img" alt="Electric Blender">
+        <img src="assets/Portable_Blender.jpg" class="card-img-top product-img" alt="Portable Mini Blender">
         <div class="card-body">
-          <h5 class="card-title">Electric Blender</h5>
-          <p class="card-text text-black">Warms water in seconds & more.</p>
+          <h5 class="card-title">Portable Mini Blender</h5>
+          <p class="card-text text-black">Rechargeable USB blender with 400ml capacity for smoothies and juices.</p>
           <span class="badge bg-success">৳1750</span>
         </div>
       </div>
@@ -148,10 +148,10 @@ session_start();
     </div>
      <div class="col-md-4">
       <div class="card shadow-sm">
-        <img src="assets/Kurti.jpg" class="card-img-top product-img" alt="Linen Kurti">
+        <img src="assets/kurti.jpg" class="card-img-top product-img" alt="Eleganza Linen Kurti – Summer Breeze Edition">
         <div class="card-body">
-          <h5 class="card-title">Linen Kurti</h5>
-          <p class="card-text text-muted">Premium quality. Summer-ready comfort.</p>
+          <h5 class="card-title">Eleganza Linen Kurti – Summer Breeze Edition</h5>
+          <p class="card-text text-muted">Lightweight floral linen kurti, perfect for summer wear</p>
           <span class="badge bg-success">৳1450</span>
         </div>
       </div>
@@ -183,10 +183,10 @@ session_start();
     </div>
         <div class="col-md-4">
       <div class="card shadow-sm">
-        <img src="assets/diffuser.jpg" class="card-img-top product-img" alt="LED Aroma Diffuser">
+        <img src="assets/diffuser.jpg" class="card-img-top product-img" alt="PureGlow LED Aroma Diffuser & Humidifier">
         <div class="card-body">
-          <h5 class="card-title">LED Aroma Diffuser</h5>
-          <p class="card-text text-muted">Fills your space with soothing aromas.</p>
+          <h5 class="card-title">PureGlow LED Aroma Diffuser & Humidifier</h5>
+          <p class="card-text text-muted">300ml ultrasonic humidifier with soothing LED lights.</p>
           <span class="badge bg-success">৳2200</span>
         </div>
       </div>
