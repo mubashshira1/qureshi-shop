@@ -3,136 +3,108 @@ require_once "../includes/auth.php";
 require_role("customer");
 require_once "../includes/db.php";
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 $title = "Customer Dashboard - Qureshi Shop";
-$products = $conn->query("SELECT * FROM products ORDER BY name ASC");
+
+// Initialize cart
+if (!isset($_SESSION['cart'])) {
+    $_SESSION['cart'] = [];
+}
+
+// Get selected category from query string
+$selected_category = $_GET['category'] ?? 'all';
+
+// Fetch categories
 $categories = $conn->query("SELECT DISTINCT category FROM products");
+
+// Fetch products based on category
+if ($selected_category !== 'all') {
+    $stmt = $conn->prepare("SELECT * FROM products WHERE category = ? ORDER BY name ASC");
+    $stmt->bind_param("s", $selected_category);
+    $stmt->execute();
+    $products = $stmt->get_result();
+} else {
+    $products = $conn->query("SELECT * FROM products ORDER BY name ASC");
+}
+
+// Count cart items
+$cart_items = array_sum($_SESSION['cart']);
+
 include "../includes/layout.php";
 ?>
 
-<!-- Styles -->
 <style>
-body {
-  background: linear-gradient(120deg, #f8f9fa, #eef2f7);
-  font-family: 'Segoe UI', sans-serif;
+body { background: #f2f2f2; font-family: 'Segoe UI', sans-serif; }
+.sidebar {
+  height: 100vh; position: fixed; left: 0; top: 0; width: 220px;
+  background: #111; color: #fff; padding-top: 25px; z-index: 1000;
 }
-.card {
-  border-radius: 1rem;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+.sidebar h4 { text-align: center; margin-bottom: 25px; font-weight: 600; font-size: 1.2rem; }
+.sidebar a {
+  display: flex; align-items: center; gap: 10px; padding: 12px 20px;
+  color: #ddd; text-decoration: none; font-weight: 500; border-radius: 8px;
+  margin: 5px 10px; transition: background 0.2s, color 0.2s;
 }
-.card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 0.75rem 1.5rem rgba(0,0,0,0.08);
-}
-.card-img-top {
-  height: 200px;
-  object-fit: cover;
-  border-top-left-radius: 1rem;
-  border-top-right-radius: 1rem;
-}
-.modal-img {
-  height: 250px;
-  object-fit: cover;
-  border-radius: 0.75rem;
-}
+.sidebar a.active, .sidebar a:hover { background: #444; color: #fff; }
+.main-content { margin-left: 220px; padding: 25px; transition: margin-left 0.3s ease; }
+.product-card .card { border-radius: 1rem; transition: all 0.3s ease; cursor: pointer; overflow: hidden; background: #fff; }
+.product-card .card:hover { transform: translateY(-5px); box-shadow: 0 1rem 2rem rgba(0,0,0,0.1); }
+.product-card img { height: 180px; object-fit: cover; border-radius: 1rem 1rem 0 0; width: 100%; }
+.card-body p { min-height: 45px; font-size: 0.9rem; color: #555; }
+.card-footer { background: #f9f9f9; border-top: 1px solid #eee; }
+.card-footer button { transition: transform 0.2s ease; }
+.card-footer button:hover { transform: scale(1.05); }
+.badge { font-size: 0.75rem; font-weight: 500; padding: 5px 8px; }
+.badge-success { background: #28a745; color: #fff; }
+.badge-light { background: #eee; color: #333; }
+.toast-container { z-index: 2000; }
 </style>
 
-<!-- ✅ Toast -->
-<div class="toast-container position-fixed bottom-0 end-0 p-3">
-  <div id="cartToast" class="toast align-items-center text-white bg-success border-0 shadow" role="alert">
-    <div class="d-flex">
-      <div class="toast-body">✅ Product added to cart!</div>
-      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
-    </div>
-  </div>
+<div class="sidebar">
+  <h4><?= htmlspecialchars($_SESSION['username'] ?? 'Guest') ?> (<?= ucfirst($_SESSION['role'] ?? 'unknown') ?>)</h4>
+  <a href="customer.php" class="active">Dashboard</a>
+  <a href="my_orders.php">My Orders</a>
+  <a href="cart.php">My Cart (<span id="cartCount"><?= $cart_items ?></span>)</a>
+  <a href="customer_profile.php">Profile</a>
+  <a href="../includes/logout.php">Logout</a>
 </div>
 
-<!-- 💡 Content -->
-<div class="container py-5">
-  <!-- Header -->
-  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-    <h2 class="fw-bold text-primary mb-0">👋 Welcome, <?= htmlspecialchars($_SESSION['username']) ?>!</h2>
-    <div>
-      <a href="my_orders.php" class="btn btn-outline-primary me-2">
-        <i class="bi bi-box-seam"></i> My Orders
-      </a>
-      <a href="cart.php" class="btn btn-outline-success">
-        <i class="bi bi-cart-check"></i> View Cart
-      </a>
-    </div>
-  </div>
+<div class="main-content">
+  <h2>👋 Welcome back, <?= htmlspecialchars($_SESSION['username'] ?? 'Guest') ?>!</h2>
 
-  <!-- 🔍 Search & Filter -->
-  <div class="row g-2 mb-4">
-    <div class="col-md-6">
-      <input type="text" id="searchInput" class="form-control form-control-lg shadow-sm" placeholder="🔍 Search products...">
-    </div>
-    <div class="col-md-6">
-      <select id="categoryFilter" class="form-select form-select-lg shadow-sm">
-        <option value="">📂 All Categories</option>
-        <?php while ($cat = $categories->fetch_assoc()): ?>
-          <option value="<?= htmlspecialchars($cat['category']) ?>"><?= htmlspecialchars($cat['category']) ?></option>
-        <?php endwhile; ?>
-      </select>
-    </div>
-  </div>
+  <!-- Category Filter -->
+  <form method="GET" class="mb-4">
+    <label for="category">Filter by Category:</label>
+    <select name="category" id="category" onchange="this.form.submit()" class="form-select w-auto d-inline-block ms-2">
+      <option value="all">All Categories</option>
+      <?php while ($cat = $categories->fetch_assoc()): ?>
+        <option value="<?= htmlspecialchars($cat['category']) ?>" <?= $selected_category === $cat['category'] ? 'selected' : '' ?>>
+          <?= htmlspecialchars($cat['category']) ?>
+        </option>
+      <?php endwhile; ?>
+    </select>
+  </form>
 
-  <!-- 🛍️ Products -->
-  <div class="row g-4" id="productGrid">
-    <?php while ($p = $products->fetch_assoc()): ?>
-      <div class="col-sm-6 col-lg-4 product-card" data-category="<?= htmlspecialchars($p['category']) ?>" data-name="<?= htmlspecialchars($p['name']) ?>">
-        <div class="card h-100 shadow-sm">
-          <img src="<?= $p['image'] ?: 'assets/products/default.jpg' ?>" class="card-img-top" alt="<?= htmlspecialchars($p['name']) ?>">
-          <div class="card-body d-flex flex-column">
-            <h5 class="card-title fw-semibold"><?= htmlspecialchars($p['name']) ?></h5>
-            <p class="text-muted small flex-grow-1"><?= htmlspecialchars(substr($p['description'], 0, 70)) ?>...</p>
-            <div class="mt-2">
-              <span class="badge bg-light text-primary border"><?= htmlspecialchars($p['category']) ?></span>
-              <span class="badge <?= $p['stock'] > 0 ? 'bg-success' : 'bg-danger' ?>">
-                <?= $p['stock'] > 0 ? 'In Stock' : 'Out of Stock' ?>
-              </span>
-            </div>
+  <!-- Search Bar -->
+  <input type="text" id="searchInput" class="form-control mb-3" placeholder="🔍 Search products...">
+
+  <!-- Product Grid -->
+  <div class="row">
+    <?php while ($row = $products->fetch_assoc()): ?>
+      <div class="col-md-4 mb-4 product-card" data-name="<?= htmlspecialchars($row['name']) ?>">
+        <div class="card">
+          <img src="../<?= htmlspecialchars($row['image']) ?>" alt="<?= htmlspecialchars($row['name']) ?>">
+          <div class="card-body">
+            <h5 class="card-title"><?= htmlspecialchars($row['name']) ?></h5>
+            <p><?= htmlspecialchars($row['description']) ?></p>
+            <span class="badge badge-success">In Stock</span>
+            <span class="badge badge-light">৳<?= htmlspecialchars($row['price']) ?> / <?= htmlspecialchars($row['unit']) ?></span>
           </div>
-          <div class="card-footer bg-white border-0 d-flex justify-content-between align-items-center">
-            <span class="fw-bold text-dark">৳<?= number_format($p['price'], 2) ?></span>
-            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#productModal<?= $p['id'] ?>">
-              <i class="bi bi-eye"></i> View
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 📦 Product Modal -->
-      <div class="modal fade" id="productModal<?= $p['id'] ?>" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-          <div class="modal-content border-0 shadow-lg rounded-4">
-            <div class="modal-body p-4">
-              <div class="row">
-                <div class="col-md-5 mb-3">
-                  <img src="<?= $p['image'] ?: 'assets/products/default.jpg' ?>" class="img-fluid modal-img" alt="">
-                </div>
-                <div class="col-md-7">
-                  <h4 class="fw-bold"><?= htmlspecialchars($p['name']) ?></h4>
-                  <p class="text-muted"><?= nl2br(htmlspecialchars($p['description'])) ?></p>
-                  <p><span class="badge bg-secondary"><?= $p['category'] ?></span></p>
-                  <p class="text-primary fs-5 fw-bold">৳<?= number_format($p['price'], 2) ?></p>
-
-                  <?php if ($p['stock'] > 0): ?>
-                    <form method="POST" action="add_to_cart.php" onsubmit="showToast()" class="d-flex gap-2">
-                      <input type="hidden" name="product_id" value="<?= $p['id'] ?>">
-                      <input type="number" name="quantity" value="1" min="1" max="<?= $p['stock'] ?>" class="form-control form-control-sm" style="width: 80px;">
-                      <button type="submit" class="btn btn-success">
-                        <i class="bi bi-cart-plus"></i> Add to Cart
-                      </button>
-                    </form>
-                  <?php else: ?>
-                    <button class="btn btn-secondary mt-2" disabled>Out of Stock</button>
-                  <?php endif; ?>
-                </div>
-              </div>
-            </div>
-            <div class="modal-footer border-0">
-              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
-            </div>
+          <div class="card-footer text-center">
+            <button class="btn btn-primary add-to-cart-btn" data-id="<?= $row['id'] ?>">Add to Cart</button>
           </div>
         </div>
       </div>
@@ -140,26 +112,50 @@ body {
   </div>
 </div>
 
-<!-- 🔧 JavaScript -->
+<!-- Toast Notification -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="cartToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div class="toast-body">Added to cart!</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
 <script>
-const toast = new bootstrap.Toast(document.getElementById('cartToast'));
-function showToast() {
-  setTimeout(() => toast.show(), 300);
-}
 document.getElementById('searchInput').addEventListener('input', function () {
-  const val = this.value.toLowerCase();
+  const query = this.value.toLowerCase();
   document.querySelectorAll('.product-card').forEach(card => {
     const name = card.dataset.name.toLowerCase();
-    card.style.display = name.includes(val) ? '' : 'none';
+    card.style.display = name.includes(query) ? 'block' : 'none';
   });
 });
-document.getElementById('categoryFilter').addEventListener('change', function () {
-  const category = this.value.toLowerCase();
-  document.querySelectorAll('.product-card').forEach(card => {
-    const cat = card.dataset.category.toLowerCase();
-    card.style.display = !category || cat === category ? '' : 'none';
+
+// AJAX Add to Cart
+document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const productId = btn.dataset.id;
+    fetch('add_to_cart.php', {
+      method: 'POST',
+      headers: {'Content-Type':'application/x-www-form-urlencoded'},
+      body: 'product_id=' + productId + '&quantity=1'
+    })
+    .then(res => res.text())
+    .then(data => {
+      // Update cart count
+      const countElem = document.getElementById('cartCount');
+      countElem.textContent = parseInt(countElem.textContent) + 1;
+
+      // Show toast
+      const toastElem = new bootstrap.Toast(document.getElementById('cartToast'));
+      toastElem.show();
+    });
   });
 });
 </script>
 
-<?php include "../includes/layout_footer.php"; ?>
+<footer>
+  <div class="text-center pt-3 border-top border-secondary mt-4">
+    <small>&copy; <?= date('Y') ?> Qureshi Shop. All rights reserved.</small>
+  </div>
+</footer>

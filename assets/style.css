@@ -1,3 +1,4 @@
+/* ====== General / Admin Utility Styles ====== */
 table {
     background-color: #fff;
 }
@@ -14,12 +15,27 @@ form.inline {
   pointer-events: auto;
 }
 
-footer {
-    border-top: 1px solid #ccc;
+/* Navbar icon */
+.navbar-text i.bi-person-circle {
+    margin-right: 0.3rem;
 }
 
+/* ====== Footer (shared across all pages) ====== */
+footer {
+  background-color: rgb(52, 88, 85); /* brand green */
+  color: #f8f9fa;
+  padding: 20px 0;
+  text-align: center;
+  border-top: 4px solid #fbc02d; /* yellow accent */
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+footer a {
+  color: #f8f9fa;
+  text-decoration: none;
+}
 footer a:hover {
- /* color: #ffc107;*/
+  color: #fbc02d;
   text-decoration: underline;
 }
 .content-wrapper {
@@ -27,15 +43,66 @@ footer a:hover {
   min-height: calc(100vh - 100px); /* ensure full viewport minus footer height */
 }
 
-footer {
-  background-color: #212529;
-  color: #f8f9fa;
-  padding: 20px 0;
-  text-align: center;
-  /* border-top: 3px solid #0d6efd; /* blue accent line */
-  font-size: 0.9rem;
-  font-weight: 500;
+/* ====== Homepage Special Styles ====== */
+
+/* 🌟 Hero Section */
+.hero {
+    background: linear-gradient(135deg, #fce4ec, #e3f2fd);
+    padding: 8vh 2rem 6vh;
+    text-align: center;
+    border-bottom: 3px solid #fbc02d;
 }
-.navbar-text i.bi-person-circle {
-    margin-right: 0.3rem;
+.hero h1 {
+    font-size: 3rem;
+    font-weight: bold;
+    color: rgb(52, 88, 85);
+    animation: fadeInDown 1s ease-in-out;
+}
+.hero p {
+    font-size: 1.2rem;
+    color: #444;
+    animation: fadeInUp 1.2s ease-in-out;
+}
+.hero .btn {
+    transition: all 0.3s ease;
+}
+.hero .btn:hover {
+    transform: translateY(-3px);
+}
+
+/* 🛒 Product Cards */
+.card {
+    border: none;
+    transition: all 0.3s ease-in-out;
+    border-radius: 15px;
+}
+.card:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+.product-img {
+    height: 180px;
+    object-fit: cover;
+    border-radius: 15px 15px 0 0;
+}
+
+/* 💡 Offer Highlight */
+.offer {
+    background-color: #fff9e6;
+    border-left: 6px solid #fbc02d;
+    padding: 1rem;
+    border-radius: 10px;
+}
+.offer strong {
+    color: rgb(52, 88, 85);
+}
+
+/* ✨ Animations */
+@keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
 }

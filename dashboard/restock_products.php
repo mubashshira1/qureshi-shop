@@ -39,8 +39,15 @@ $conn->close();
     </div>
     <a href="manage_products.php" class="btn btn-primary">← Back to Products</a>
   </div>
+  <div>
+    <footer>
+        <div class="text-center pt-3 border-top border-secondary mt-4">
+          <small>&copy; <?= date('Y') ?> Qureshi Shop. All rights reserved.</small>
+        </div>
+    </footer>
+    </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</div>
 </body>
 </html>
-<?php include "../includes/layout_footer.php"; ?>

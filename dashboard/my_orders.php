@@ -73,6 +73,7 @@ while ($row = $result->fetch_assoc()) {
                             <?= date("F j, Y, g:i A", strtotime($order['order_time'])) ?>
                         </small>
                     </div>
+                    <span class="badge bg-warning text-dark">Processing</span>
                     <span class="badge <?= $order['status'] === 'pending' ? 'bg-warning text-dark' : 'bg-success' ?>">
                         <?= ucfirst(htmlspecialchars($order['status'])) ?>
                     </span>
@@ -102,4 +103,8 @@ while ($row = $result->fetch_assoc()) {
     <?php endif; ?>
 </div>
 
-<?php include "../includes/layout_footer.php"; ?>
+    <footer>
+        <div class="text-center pt-3 border-top border-secondary mt-4">
+          <small>&copy; <?= date('Y') ?> Qureshi Shop. All rights reserved.</small>
+        </div>
+    </footer>

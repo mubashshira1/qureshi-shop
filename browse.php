@@ -83,7 +83,6 @@ $result = $stmt->get_result();
 <!-- ✅ Page Content -->
 <div class="container mt-5 pt-5">
   <h2 class="mb-4">Explore Our Products</h2>
-
   <!-- 🔍 Search & Filter -->
   <form method="GET" class="row align-items-center g-2 mb-4 search-form">
     <div class="col-auto">
@@ -99,6 +98,9 @@ $result = $stmt->get_result();
     </div>
     <div class="col-auto">
       <button class="btn btn-primary"><i class="bi bi-search"></i> Filter</button>
+    </div>
+    <div class="col-auto">
+      <a href="index.php" class="btn btn-secondary">← Back to Dashboard</a>
     </div>
   </form>
 
@@ -118,9 +120,8 @@ $result = $stmt->get_result();
             <div class="card-body">
               <h5 class="card-title"><?= htmlspecialchars($product['name']) ?></h5>
               <p class="text-muted mb-1">
-  ৳<?= number_format($product['price'], 2) ?> <small class="text-secondary">per <?= htmlspecialchars($product['unit']) ?></small>
-</p>
-
+                ৳<?= number_format($product['price'], 2) ?> <small class="text-secondary">per <?= htmlspecialchars($product['unit']) ?></small>
+              </p>
               <span class="badge bg-<?= $product['stock'] > 0 ? 'success' : 'danger' ?>">
                 <?= $product['stock'] > 0 ? 'In Stock' : 'Out of Stock' ?>
               </span>
@@ -180,9 +181,12 @@ $result = $stmt->get_result();
       </div>
     <?php endif; ?>
   </div>
-</div>
 
-<?php include 'includes/layout_footer.php'; ?>
+  <!-- ✅ Footer -->
+  <div class="text-center pt-3 border-top border-secondary mt-4">
+    <small>&copy; <?= date('Y') ?> Qureshi Shop. All rights reserved.</small>
+  </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>

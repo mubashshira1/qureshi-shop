@@ -86,4 +86,8 @@ $result = $conn->query("SELECT id, name, stock FROM products ORDER BY name ASC")
 </body>
 </html>
 
-<?php include "../includes/layout_footer.php"; ?>
+    <footer>
+        <div class="text-center pt-3 border-top border-secondary mt-4">
+          <small>&copy; <?= date('Y') ?> Qureshi Shop. All rights reserved.</small>
+        </div>
+    </footer>

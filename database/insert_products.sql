@@ -26,3 +26,6 @@ UPDATE products SET image = 'assets/products/shoes.jpg' WHERE name = 'Running Sh
 UPDATE products SET image = 'assets/products/wireless mouse.jpg' WHERE name = 'Wireless Mouse';
 
 
+ALTER TABLE users ADD COLUMN email VARCHAR(255) NULL;
+ALTER TABLE users ADD COLUMN created_at DATETIME DEFAULT CURRENT_TIMESTAMP;
+ALTER TABLE users ADD COLUMN phone VARCHAR(20) DEFAULT NULL;

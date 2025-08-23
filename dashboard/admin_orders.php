@@ -2,9 +2,10 @@
 require_once "../includes/auth.php";
 require_role("admin");
 require_once "../includes/db.php";
+
 include "../includes/layout.php";
 
-// Fetch orders with products and user info
+// Prepared statement for fetching orders (no inputs now but good for practice)
 $query = "
     SELECT 
         o.id AS order_id,
@@ -20,8 +21,22 @@ $query = "
     GROUP BY o.id, u.username, o.order_time, o.status, o.total_amount
     ORDER BY o.order_time DESC
 ";
-$result = $conn->query($query);
-$orders = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
+
+$stmt = $conn->prepare($query);
+$orders = [];
+
+if ($stmt) {
+    $stmt->execute();
+    $result = $stmt->get_result();
+    if ($result) {
+        $orders = $result->fetch_all(MYSQLI_ASSOC);
+    } else {
+        $errorMsg = "Failed to fetch orders: " . $conn->error;
+    }
+    $stmt->close();
+} else {
+    $errorMsg = "Failed to prepare statement: " . $conn->error;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -86,7 +101,7 @@ $orders = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
 <body>
 
 <!-- Navbar -->
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top" role="navigation" aria-label="Main navigation">
     <div class="container-fluid">
         <a class="navbar-brand fw-bold" href="#">Qureshi Shop</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
@@ -99,10 +114,11 @@ $orders = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
     </div>
 </nav>
 
-<div class="container py-5">
+<div class="container py-5" role="main">
+
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-3">
         <h2 class="d-flex align-items-center text-primary fw-bold m-0">
-            <span class="header-icon">📋</span> All Orders
+            <span class="header-icon" aria-hidden="true">📋</span> All Orders
         </h2>
         <div class="d-flex gap-2">
             <a href="admin.php" class="btn btn-outline-secondary btn-sm">← Dashboard</a>
@@ -110,58 +126,64 @@ $orders = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
         </div>
     </div>
 
-    <div class="orders-card p-3 bg-white">
+    <?php if (!empty($errorMsg)): ?>
+        <div class="alert alert-danger" role="alert" aria-live="assertive">
+            <i class="bi bi-exclamation-triangle-fill"></i> <?= htmlspecialchars($errorMsg) ?>
+        </div>
+    <?php endif; ?>
+
+    <div class="orders-card p-3 bg-white" tabindex="0" aria-label="Orders table container">
         <div class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <input type="text" id="searchInput" class="form-control w-auto" placeholder="Search by user or product" />
+            <input type="search" id="searchInput" class="form-control w-auto" placeholder="Search by user or product" aria-label="Search orders by user or product" />
             <div class="d-flex align-items-center gap-2">
-                <button id="prevPage" class="btn btn-outline-primary btn-sm" disabled>← Prev</button>
-                <span id="pageInfo" class="fw-semibold"></span>
-                <button id="nextPage" class="btn btn-outline-primary btn-sm" disabled>Next →</button>
+                <button id="prevPage" class="btn btn-outline-primary btn-sm" disabled aria-label="Previous page">← Prev</button>
+                <span id="pageInfo" class="fw-semibold" aria-live="polite" aria-atomic="true"></span>
+                <button id="nextPage" class="btn btn-outline-primary btn-sm" disabled aria-label="Next page">Next →</button>
             </div>
         </div>
 
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="ordersTable">
+            <table class="table table-hover align-middle mb-0" id="ordersTable" aria-describedby="pageInfo" role="grid">
                 <thead class="table-light">
                     <tr>
-                        <th scope="col" class="sortable" data-sort="number">Order ID</th>
-                        <th scope="col" class="sortable" data-sort="string">User</th>
+                        <th scope="col" class="sortable" data-sort="number" tabindex="0" role="columnheader" aria-sort="none">Order ID</th>
+                        <th scope="col" class="sortable" data-sort="string" tabindex="0" role="columnheader" aria-sort="none">User</th>
                         <th scope="col" style="min-width: 300px;">Products</th>
-                        <th scope="col" class="sortable" data-sort="date">Order Time</th>
-                        <th scope="col" class="sortable" data-sort="string">Status</th>
-                        <th scope="col" style="width: 140px;">Action</th>
+                        <th scope="col" class="sortable" data-sort="date" tabindex="0" role="columnheader" aria-sort="none">Order Time</th>
+                        <th scope="col" class="sortable" data-sort="string" tabindex="0" role="columnheader" aria-sort="none">Status</th>
+                        <!--<th scope="col" style="width: 140px;">Action</th>-->
                     </tr>
                 </thead>
                 <tbody id="ordersBody">
                     <?php foreach ($orders as $row): ?>
                     <tr>
                         <td>
-                            <a href="#" class="order-detail-link" data-order='<?= json_encode($row, JSON_HEX_APOS|JSON_HEX_QUOT) ?>'>
+                            <a href="#" class="order-detail-link" data-order='<?= json_encode($row, JSON_HEX_APOS|JSON_HEX_QUOT) ?>' aria-label="View details for order <?= htmlspecialchars($row['order_id']) ?>">
                                 <?= $row['order_id'] ?>
                             </a>
                         </td>
                         <td><?= htmlspecialchars($row['username']) ?></td>
-                        <td class="product-cell" title="<?= htmlspecialchars($row['products']) ?>">
+                        <td class="product-cell" title="<?= htmlspecialchars($row['products']) ?>" data-bs-toggle="tooltip" data-bs-placement="top">
                             <?= htmlspecialchars($row['products']) ?>
                         </td>
                         <td><?= date("d M Y, h:i A", strtotime($row['order_time'])) ?></td>
                         <td>
-                            <span class="badge <?= $row['status'] === 'pending' ? 'badge-pending' : 'badge-delivered' ?>">
+                            <span class="badge <?= $row['status'] === 'pending' ? 'badge-pending' : 'badge-delivered' ?>" aria-label="Order status: <?= htmlspecialchars(ucfirst($row['status'])) ?>">
                                 <?= ucfirst($row['status']) ?>
                             </span>
                         </td>
-                        <td>
+                       <!-- <td>
                             <?php if ($row['status'] === 'pending'): ?>
-                            <form method="POST" action="mark_delivered.php" class="d-inline">
+                            <form method="POST" action="mark_delivered.php" class="d-inline" aria-label="Mark order <?= htmlspecialchars($row['order_id']) ?> as delivered">
                                 <input type="hidden" name="order_id" value="<?= $row['order_id'] ?>" />
                                 <button type="submit" class="btn btn-sm btn-success" title="Mark as Delivered">
                                     <i class="bi bi-check-lg"></i> Mark Delivered
                                 </button>
                             </form>
                             <?php else: ?>
-                            <span class="text-success fw-bold"><i class="bi bi-check-circle-fill"></i> Delivered</span>
+                            <span class="text-success fw-bold"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> Delivered</span>
                             <?php endif; ?>
-                        </td>
+                        </td>-->
                     </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -207,6 +229,13 @@ $orders = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Initialize Bootstrap tooltips
+    const tooltipTriggerList = [...document.querySelectorAll('[data-bs-toggle="tooltip"]')];
+    tooltipTriggerList.forEach(tooltipTriggerEl => {
+        new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
     // Table Search & Pagination Setup
     const searchInput = document.getElementById('searchInput');
     const ordersBody = document.getElementById('ordersBody');
@@ -226,9 +255,10 @@ $orders = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
         const end = start + pageSize;
         ordersBody.innerHTML = '';
         filteredRows.slice(start, end).forEach(row => ordersBody.appendChild(row));
-        pageInfo.textContent = `Page ${page} of ${Math.max(Math.ceil(filteredRows.length / pageSize), 1)}`;
+        const totalPages = Math.max(Math.ceil(filteredRows.length / pageSize), 1);
+        pageInfo.textContent = `Page ${page} of ${totalPages}`;
         prevBtn.disabled = page <= 1;
-        nextBtn.disabled = page >= Math.ceil(filteredRows.length / pageSize);
+        nextBtn.disabled = page >= totalPages;
     }
 
     function filterRows() {
@@ -252,43 +282,68 @@ $orders = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
     });
 
     nextBtn.addEventListener('click', () => {
-        if (currentPage < Math.ceil(filteredRows.length / pageSize)) {
+        const totalPages = Math.max(Math.ceil(filteredRows.length / pageSize), 1);
+        if (currentPage < totalPages) {
             currentPage++;
             renderPage(currentPage);
         }
     });
 
-    // Sorting
+    // Initial render
+    filterRows();
+
+    // Sorting Setup
     const headers = document.querySelectorAll('th.sortable');
-    let sortColumn = null;
-    let sortDirection = 1;
+    let sortDirection = {};
 
-    function compareValues(a, b, type) {
-        if (type === 'number') return parseInt(a) - parseInt(b);
-        if (type === 'date') return new Date(a) - new Date(b);
-        if (type === 'string') return a.localeCompare(b);
-        return 0;
-    }
-
-    headers.forEach((header, index) => {
+    headers.forEach(header => {
         header.addEventListener('click', () => {
-            const type = header.dataset.sort;
-            sortDirection = (sortColumn === index) ? -sortDirection : 1;
-            sortColumn = index;
+            const type = header.getAttribute('data-sort');
+            const index = [...header.parentNode.children].indexOf(header);
+            const currentSort = sortDirection[index] || 'asc';
+            const newSort = currentSort === 'asc' ? 'desc' : 'asc';
+            sortDirection = {}; // reset all
+            sortDirection[index] = newSort;
 
-            filteredRows.sort((rowA, rowB) => {
-                const cellA = rowA.cells[index].textContent.trim();
-                const cellB = rowB.cells[index].textContent.trim();
-                return sortDirection * compareValues(cellA, cellB, type);
+            rows.sort((a, b) => {
+                let aText = a.cells[index].textContent.trim();
+                let bText = b.cells[index].textContent.trim();
+
+                if (type === 'number') {
+                    aText = parseInt(aText, 10);
+                    bText = parseInt(bText, 10);
+                } else if (type === 'date') {
+                    aText = new Date(aText);
+                    bText = new Date(bText);
+                } else {
+                    aText = aText.toLowerCase();
+                    bText = bText.toLowerCase();
+                }
+
+                if (aText < bText) return newSort === 'asc' ? -1 : 1;
+                if (aText > bText) return newSort === 'asc' ? 1 : -1;
+                return 0;
             });
 
-            currentPage = 1;
-            renderPage(currentPage);
+            // Update aria-sort attributes
+            headers.forEach((h, i) => {
+                h.setAttribute('aria-sort', i === index ? (newSort === 'asc' ? 'ascending' : 'descending') : 'none');
+            });
+
+            filterRows(); // Re-apply filter and render
+        });
+
+        // Keyboard support for sorting (Enter and Space keys)
+        header.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                header.click();
+            }
         });
     });
 
-    // Modal Handling for Order Details
-    const modal = new bootstrap.Modal(document.getElementById('orderModal'));
+    // Modal Setup for order details
+    const orderModal = new bootstrap.Modal(document.getElementById('orderModal'));
     const modalOrderId = document.getElementById('modalOrderId');
     const modalUsername = document.getElementById('modalUsername');
     const modalProducts = document.getElementById('modalProducts');
@@ -296,24 +351,28 @@ $orders = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
     const modalOrderTime = document.getElementById('modalOrderTime');
     const modalStatus = document.getElementById('modalStatus');
 
-    ordersBody.addEventListener('click', e => {
-        if (e.target.classList.contains('order-detail-link')) {
+    document.querySelectorAll('.order-detail-link').forEach(link => {
+        link.addEventListener('click', e => {
             e.preventDefault();
-            const orderData = JSON.parse(e.target.getAttribute('data-order'));
-            modalOrderId.textContent = orderData.order_id;
-            modalUsername.textContent = orderData.username;
-            modalProducts.textContent = orderData.products;
-            modalTotalAmount.textContent = "BDT. " + Number(orderData.total_amount).toFixed(2);
-            modalOrderTime.textContent = new Date(orderData.order_time).toLocaleString();
-            modalStatus.textContent = orderData.status.charAt(0).toUpperCase() + orderData.status.slice(1);
-            modal.show();
-        }
+            const data = JSON.parse(link.getAttribute('data-order'));
+            modalOrderId.textContent = data.order_id;
+            modalUsername.textContent = data.username;
+            modalProducts.textContent = data.products;
+            modalTotalAmount.textContent = `$${parseFloat(data.total_amount).toFixed(2)}`;
+            const formattedTime = new Date(data.order_time).toLocaleString('en-GB', {
+                day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true
+            });
+            modalOrderTime.textContent = formattedTime;
+            modalStatus.textContent = data.status.charAt(0).toUpperCase() + data.status.slice(1);
+            orderModal.show();
+        });
     });
-
-    // Initial render
-    renderPage(currentPage);
+});
 </script>
-
 </body>
 </html>
-<?php include "../includes/layout_footer.php"; ?>
+    <footer>
+        <div class="text-center pt-3 border-top border-secondary mt-4">
+          <small>&copy; <?= date('Y') ?> Qureshi Shop. All rights reserved.</small>
+        </div>
+    </footer>

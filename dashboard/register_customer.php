@@ -59,4 +59,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <p>Already have an account? <a href="login.php">Login here</a></p>
 </body>
 </html>
-<?php include "../includes/layout_footer.php"; ?>
+    <footer>
+        <div class="text-center pt-3 border-top border-secondary mt-4">
+          <small>&copy; <?= date('Y') ?> Qureshi Shop. All rights reserved.</small>
+        </div>
+    </footer>
